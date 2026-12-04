@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>আশীর্বাদ অ্যাডমিন — অজয় ও বর্ষা</title>
+  <style>
+    @font-face { font-family: "Li Ador Noirrit"; src: url("/fonts/ador-noirrit-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Li Ador Noirrit"; src: url("/fonts/ador-noirrit-semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Li Ador Noirrit"; src: url("/fonts/ador-noirrit-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+    :root { --paper:#f6efe3; --ink:#211c18; --muted:#8a7c6b; --red:#7d1f27; --red-deep:#59151b; --line:#ddd0bb; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"Li Ador Noirrit", system-ui, sans-serif; line-height:1.7; }
+    header { background:var(--red-deep); color:#f4e3cd; padding:28px 20px 24px; }
+    header h1 { margin:0 0 4px; font-size:26px; font-weight:600; }
+    header p { margin:0; font-size:14.5px; color:#dcc0a6; }
+    main { max-width:920px; margin:0 auto; padding:24px 20px 70px; }
+    .keybar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input[type=password] {
+      flex:1 1 240px; padding:11px 14px; border:1px solid var(--line);
+      border-radius:8px; background:#fff; font:inherit; font-size:15px; color:var(--ink);
+    }
+    button {
+      padding:11px 18px; border-radius:8px; border:1px solid var(--red);
+      background:var(--red); color:#fdf6ea; font:inherit; font-size:15px; cursor:pointer;
+    }
+    button.ghost { background:transparent; color:var(--ink); border-color:var(--line); }
+    button:disabled { opacity:.6; cursor:default; }
+    #status { min-height:24px; font-size:14px; margin:10px 0 18px; color:var(--muted); }
+    #status.ok { color:#3f6b4f; }
+    #status.err { color:#a3362f; }
+    .note { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; font-size:13.5px; color:var(--muted); margin-bottom:18px; }
+    .item { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .item.on { border-color:var(--red); }
+    .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+    .who b { font-size:16px; font-weight:600; }
+    .who small { display:block; color:var(--muted); font-size:12.5px; margin-top:2px; }
+    .item p { margin:10px 0 0; color:#4a423a; font-size:15px; white-space:pre-wrap; }
+    .switch { display:inline-flex; align-items:center; gap:9px; cursor:pointer; user-select:none; }
+    .switch input { position:absolute; opacity:0; width:1px; height:1px; }
+    .slider { width:38px; height:22px; border-radius:999px; background:#d8ccb9; position:relative; transition:background .2s ease; flex:none; }
+    .slider::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .2s ease; }
+    .switch input:checked + .slider { background:var(--red); }
+    .switch input:checked + .slider::after { transform:translateX(16px); }
+    .switch em { font-style:normal; font-size:12.5px; color:#6b5c4c; }
+    .empty { color:var(--muted); padding:20px 0; }
+    a { color:var(--red); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>আশীর্বাদ অ্যাডমিন</h1>
+    <p>নতুন আশীর্বাদ ডিফল্টে লুকানো থাকে — টগল করলে সাইটে দেখা যাবে।</p>
+  </header>
+
+  <main>
+    <div class="keybar">
+      <input id="key" type="password" placeholder="অ্যাডমিন কী" autocomplete="current-password" />
+      <button id="load">লোড করো</button>
+      <button id="refresh" class="ghost">রিফ্রেশ</button>
+    </div>
+    <p id="status"></p>
+    <div class="note">
+      এই পেজটা সাইটে কোথাও লিংক করা নেই। কী-টা <code>ADMIN_KEY</code> এনভায়রনমেন্ট ভেরিয়েবলে সেট করো।
+    </div>
+    <div id="list"></div>
+  </main>
+
+  <script>
+    const COMING = {
+      holud: "গায়ে হলুদ",
+      biye: "বিয়ে",
+      boubhat: "বৌভাত",
+      sob: "তিনদিনই",
+      dur: "দূর থেকে",
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let key = sessionStorage.getItem("ashirbad-admin-key") || "";
+    $("key").value = key;
+
+    function setStatus(text, kind = "") {
+      const el = $("status");
+      el.textContent = text;
+      el.className = kind;
+    }
+
+    function formatDate(value) {
+      try {
+        return new Date(value).toLocaleString("bn-BD", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      } catch {
+        return "";
+      }
+    }
+
+    async function api(method = "GET", payload) {
+      const res = await fetch("/api/admin/blessings", {
+        method,
+        headers: {
+          "x-admin-key": key,
+          ...(payload ? { "content-type": "application/json" } : {}),
+        },
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "কিছু একটা ভুল হয়েছে");
+      return data;
+    }
+
+    function render(rows) {
+      const list = $("list");
+      list.textContent = "";
+
+      if (!rows.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "এখনো কোনো আশীর্বাদ আসেনি।";
+        list.appendChild(p);
+        return;
+      }
+
+      rows.forEach((r) => {
+        const item = document.createElement("article");
+        item.className = "item" + (r.visible ? " on" : "");
+
+        const head = document.createElement("div");
+        head.className = "head";
+
+        const who = document.createElement("div");
+        who.className = "who";
+        const name = document.createElement("b");
+        name.textContent = r.name;
+        const meta = document.createElement("small");
+        meta.textContent = `${COMING[r.coming] || "শুভাকাঙ্ক্ষী"} · ${formatDate(r.created_at)}`;
+        who.append(name, meta);
+
+        const label = document.createElement("label");
+        label.className = "switch";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = !!r.visible;
+        const slider = document.createElement("span");
+        slider.className = "slider";
+        const text = document.createElement("em");
+        text.textContent = r.visible ? "সাইটে দেখানো হচ্ছে" : "লুকানো";
+        label.append(input, slider, text);
+
+        input.addEventListener("change", async () => {
+          input.disabled = true;
+          const next = input.checked;
+          try {
+            await api("PATCH", { id: r.id, visible: next });
+            r.visible = next;
+            item.classList.toggle("on", next);
+            text.textContent = next ? "সাইটে দেখানো হচ্ছে" : "লুকানো";
+            setStatus("আপডেট হয়েছে ✅", "ok");
+          } catch (err) {
+            input.checked = !next;
+            setStatus(err.message, "err");
+          } finally {
+            input.disabled = false;
+          }
+        });
+
+        head.append(who, label);
+
+        const message = document.createElement("p");
+        message.textContent = r.message;
+
+        item.append(head, message);
+        list.appendChild(item);
+      });
+    }
+
+    async function load() {
+      key = $("key").value.trim();
+      if (!key) {
+        setStatus("অ্যাডমিন কী দাও", "err");
+        return;
+      }
+      sessionStorage.setItem("ashirbad-admin-key", key);
+      setStatus("লোড হচ্ছে…");
+      $("load").disabled = true;
+      try {
+        const rows = await api("GET");
+        render(rows);
+        setStatus(`${rows.length}টি আশীর্বাদ পাওয়া গেছে`, "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        $("load").disabled = false;
+      }
+    }
+
+    $("load").addEventListener("click", load);
+    $("refresh").addEventListener("click", load);
+    $("key").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") load();
+    });
+
+    if (key) load();
+  </script>
+</body>
+</html>
