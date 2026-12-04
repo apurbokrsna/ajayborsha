@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => {
     server: {
       watch: {
         // ছবি/ফন্ট লেখার সময় Windows-এ ফাইল লক হয়ে watcher ক্র্যাশ করত
-        ignored: ['**/public/images/**', '**/public/fonts/**'],
+        ignored: ['**/images/**', '**/public/fonts/**'],
       },
     },
   }
