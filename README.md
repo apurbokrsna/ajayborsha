@@ -27,7 +27,7 @@ npm run dev
 | ফাইল | কোথায় |
 |---|---|
 | `public/images/weds.jpg` | **ফিচার ইমেজ** — হিরোর পুরো স্ক্রিন + গ্যালারি (অপ্টিমাইজড) |
-| `public/images/bride_groom.png` | বিয়ে ইভেন্ট + গ্যালারি |
+| `public/images/bride_groom.jpg` | বিয়ে ইভেন্ট + গ্যালারি |
 | `public/images/gaye_holud.png` | গায়ে হলুদ + গ্যালারি |
 | `public/images/bou_bhat.png` | বৌভাত + খাবার + গ্যালারি |
 | `public/images/boss.png` | গ্যালারি |

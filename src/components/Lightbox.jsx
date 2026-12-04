@@ -6,7 +6,7 @@ export const GALLERY_PHOTOS = [
   { src: "images/weds.jpg", caption: "সিঁদুরদান — শুভ বিবাহের মুহূর্ত" },
   { src: "images/gaye_holud.png", caption: "গায়ে হলুদ — হলুদ মাখামাখি, বাঁচার উপায় নেই!" },
   { src: "images/bou_bhat.png", caption: "বৌভাত — প্রথম পরিবেশন, প্রথম ঘায়েই বাজিমাত!" },
-  { src: "images/bride_groom.png", caption: "বর আর বউ — কুল পোজে!" },
+  { src: "images/bride_groom.jpg", caption: "বর আর বউ — কুল পোজে!" },
   { src: "images/boss.png", caption: "বাড়ির বস কে? তর্ক এখনো চলছে…" },
   { src: "images/paisa.png", caption: "পয়সা আর প্রতিশ্রুতি — মাইনে এখন বউয়ের হাতে!" },
 ];
