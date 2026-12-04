@@ -46,6 +46,20 @@
     .switch input:checked + .slider::after { transform:translateX(16px); }
     .switch em { font-style:normal; font-size:12.5px; color:#6b5c4c; }
     .empty { color:var(--muted); padding:20px 0; }
+    .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    .actions button { padding:7px 12px; font-size:13px; border-radius:6px; }
+    .actions .edit { background:transparent; color:var(--red); border-color:var(--red); }
+    .actions .delete { background:transparent; color:#a3362f; border-color:#e0b4af; }
+    .edit-form { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+    .item.editing .edit-form { display:block; }
+    .item.editing .msg, .item.editing .actions { display:none; }
+    .edit-form input, .edit-form textarea, .edit-form select {
+      width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:7px;
+      font:inherit; font-size:14px; color:var(--ink); background:#fff; margin-bottom:8px;
+    }
+    .edit-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .edit-actions button { padding:8px 14px; font-size:14px; }
+    .edit-actions .cancel { background:transparent; color:var(--ink); border-color:var(--line); }
     a { color:var(--red); }
   </style>
 </head>
@@ -98,8 +112,8 @@
       }
     }
 
-    async function api(method = "GET", payload) {
-      const res = await fetch("/api/admin/blessings", {
+    async function api(method = "GET", payload, suffix = "") {
+      const res = await fetch(`/api/admin/blessings${suffix}`, {
         method,
         headers: {
           "x-admin-key": key,
@@ -170,9 +184,105 @@
         head.append(who, label);
 
         const message = document.createElement("p");
+        message.className = "msg";
         message.textContent = r.message;
 
-        item.append(head, message);
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit";
+        editButton.textContent = "সম্পাদনা";
+        editButton.addEventListener("click", () => item.classList.add("editing"));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete";
+        deleteButton.textContent = "মুছো";
+        deleteButton.addEventListener("click", async () => {
+          if (!window.confirm(`“${r.name}”-এর আশীর্বাদটা মুছে ফেলবে?`)) return;
+          deleteButton.disabled = true;
+          try {
+            await api("DELETE", null, `?id=${encodeURIComponent(r.id)}`);
+            if (await load()) setStatus("আশীর্বাদ মুছে ফেলা হয়েছে ✅", "ok");
+          } catch (err) {
+            deleteButton.disabled = false;
+            setStatus(err.message, "err");
+          }
+        });
+
+        actions.append(editButton, deleteButton);
+
+        const form = document.createElement("form");
+        form.className = "edit-form";
+
+        const nameInput = document.createElement("input");
+        nameInput.value = r.name;
+        nameInput.placeholder = "নাম";
+        nameInput.required = true;
+        nameInput.maxLength = 80;
+
+        const messageInput = document.createElement("textarea");
+        messageInput.value = r.message;
+        messageInput.placeholder = "আশীর্বাদ";
+        messageInput.rows = 4;
+        messageInput.required = true;
+        messageInput.maxLength = 1000;
+
+        const comingSelect = document.createElement("select");
+        const blankOption = document.createElement("option");
+        blankOption.value = "";
+        blankOption.textContent = "বেছে নাও";
+        comingSelect.appendChild(blankOption);
+        Object.entries(COMING).forEach(([value, label]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          if (value === r.coming) option.selected = true;
+          comingSelect.appendChild(option);
+        });
+
+        const editActions = document.createElement("div");
+        editActions.className = "edit-actions";
+
+        const saveButton = document.createElement("button");
+        saveButton.type = "submit";
+        saveButton.textContent = "সেভ করো";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "cancel";
+        cancelButton.textContent = "বাতিল";
+        cancelButton.addEventListener("click", () => item.classList.remove("editing"));
+
+        editActions.append(saveButton, cancelButton);
+        form.append(nameInput, messageInput, comingSelect, editActions);
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const newName = nameInput.value.trim();
+          const newMessage = messageInput.value.trim();
+          if (!newName || !newMessage) {
+            setStatus("নাম আর আশীর্বাদ — দুটোই লিখতে হবে", "err");
+            return;
+          }
+          saveButton.disabled = true;
+          try {
+            await api("PUT", {
+              id: r.id,
+              name: newName,
+              message: newMessage,
+              coming: comingSelect.value,
+            });
+            if (await load()) setStatus("সম্পাদনা সেভ হয়েছে ✅", "ok");
+          } catch (err) {
+            saveButton.disabled = false;
+            setStatus(err.message, "err");
+          }
+        });
+
+        item.append(head, message, actions, form);
         list.appendChild(item);
       });
     }
@@ -181,7 +291,7 @@
       key = $("key").value.trim();
       if (!key) {
         setStatus("অ্যাডমিন কী দাও", "err");
-        return;
+        return false;
       }
       sessionStorage.setItem("ashirbad-admin-key", key);
       setStatus("লোড হচ্ছে…");
@@ -190,8 +300,10 @@
         const rows = await api("GET");
         render(rows);
         setStatus(`${rows.length}টি আশীর্বাদ পাওয়া গেছে`, "ok");
+        return true;
       } catch (err) {
         setStatus(err.message, "err");
+        return false;
       } finally {
         $("load").disabled = false;
       }

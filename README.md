@@ -67,13 +67,22 @@ npm run dev
 
 - প্রথম API রিকোয়েস্টেই `blessings` টেবিল অটো তৈরি হয় (`db/schema.sql`-ও রাখা আছে)
 - দেয়ালে শুধু `visible = true` আশীর্বাদ দেখাবে
-- অ্যাডমিন: `http://localhost:5173/admin.html` → `ADMIN_KEY` দিয়ে লগইন → টগল
+- অ্যাডমিন: `http://localhost:5173/admin.html` → `ADMIN_KEY` দিয়ে লগইন
+  - **টগল** — সাইটে দেখানো/লুকানো
+  - **সম্পাদনা** — নাম, আশীর্বাদ ও কোন দিন আসছেন
+  - **মুছো** — কনফার্ম করার পর সম্পূর্ণ ডিলিট
 
 **৩. ডিপ্লয় (Vercel)**
 
 - Vercel-এ ডিপ্লয় করলে `api/` ফোল্ডারের ফাংশনগুলো অটো ডিপ্লয় হয়
 - Vercel Project Settings → Environment Variables-এ `DATABASE_URL` ও `ADMIN_KEY` যোগ করো
 - অন্য স্ট্যাটিক হোস্টে (`Netlify`, GitHub Pages) `/api` চলবে না — সেক্ষেত্রে আলাদা নোড সার্ভার লাগবে
+
+**Vercel Analytics + Speed Insights**
+
+- `@vercel/analytics` ও `@vercel/speed-insights` ইনস্টল করা আছে; `<Analytics />` ও `<SpeedInsights />` রুটে বসানো
+- Vercel Project → **Analytics** ট্যাব থেকে **Web Analytics** ও **Speed Insights** চালু করো
+- লোকাল ডেভে কিছু পাঠায় না; শুধু Vercel-এ ডিপ্লয় হলে ডেটা আসে
 
 **API রুট**
 
@@ -83,6 +92,8 @@ npm run dev
 | `POST /api/blessings` | নতুন আশীর্বাদ (লুকানো অবস্থায়) |
 | `GET /api/admin/blessings` | সব আশীর্বাদ (`x-admin-key` লাগে) |
 | `PATCH /api/admin/blessings` | `{ id, visible }` টগল |
+| `PUT /api/admin/blessings` | `{ id, name, message, coming }` সম্পাদনা |
+| `DELETE /api/admin/blessings?id=…` | আশীর্বাদ ডিলিট |
 
 ## সেকশন
 
