@@ -574,53 +574,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .btn { font-size: 15px; padding: 12px 20px; }
 }
 
-/* ---------- mobile hero: portrait photo with overlaid type ---------- */
-@media (max-width: 900px) {
-  .hero {
-    display: block;
-    min-height: 0;
-    background: var(--dark-2);
-    position: relative;
-  }
-  .hero-bg {
-    position: static;
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    object-position: center 28%;
-    animation: heroIn 1s ease both;
-  }
-  .hero-shade {
-    display: block;
-    background:
-      linear-gradient(180deg, rgba(20, 8, 6, 0.55) 0%, rgba(20, 8, 6, 0) 28%, rgba(20, 8, 6, 0.2) 52%, rgba(20, 8, 6, 0.94) 100%),
-      linear-gradient(90deg, rgba(20, 8, 6, 0.45) 0%, rgba(20, 8, 6, 0) 55%);
-  }
-  .hero-meta {
-    position: absolute; top: 0; left: 0; right: 0;
-    padding-top: 22px;
-  }
-  .meta-kicker { color: var(--cream-warm); }
-  .meta-names { color: #e6cdb3; }
-  .hero-inner {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding-top: 0; padding-bottom: 30px;
-  }
-  .hero-title {
-    font-size: clamp(42px, 12vw, 64px);
-    color: #fff;
-    margin-bottom: 6px;
-  }
-  .hero-line {
-    color: #f2e1d0;
-    font-size: 15.5px;
-    margin-top: 0;
-    max-width: 100%;
-  }
-}
-
 /* ---------- motion: cinematic focus-pull ---------- */
 .reveal {
   opacity: 0;
