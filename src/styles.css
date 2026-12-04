@@ -131,7 +131,7 @@ section[id] { scroll-margin-top: 0; }
 /* ওপরের ফিল্ম-মেটা */
 .hero-meta {
   position: absolute; top: 0; left: 0; right: 0; z-index: 2;
-  padding-top: 30px;
+  padding-top: 34px;
 }
 .meta-kicker {
   margin: 0; font-size: 12.5px; color: var(--cream-warm);
@@ -149,7 +149,7 @@ section[id] { scroll-margin-top: 0; }
 
 .hero-inner {
   position: relative; z-index: 1;
-  width: 100%; padding-top: 150px; padding-bottom: 58px;
+  width: 100%; padding-top: 150px; padding-bottom: 64px;
 }
 .hero-copy { max-width: 900px; }
 .hero-title {
@@ -572,6 +572,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .hero-line { font-size: 15.5px; }
   .countdown-cell b { font-size: 40px; }
   .btn { font-size: 15px; padding: 12px 20px; }
+}
+
+/* মোবাইলে মেটা নিচের নামের ঠিক আগে, নিচে বেশি গ্যাপ */
+@media (max-width: 900px) {
+  .hero-meta {
+    position: static;
+    padding-top: 0;
+    padding-bottom: 10px;
+  }
+  .hero-inner {
+    padding-top: 0;
+    padding-bottom: 48px;
+  }
 }
 
 /* ---------- motion: cinematic focus-pull ---------- */
