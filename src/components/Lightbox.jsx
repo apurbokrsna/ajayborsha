@@ -9,6 +9,9 @@ export const GALLERY_PHOTOS = [
   { src: "images/bride_groom.jpg", caption: "বর আর বউ — কুল পোজে!" },
   { src: "images/boss.png", caption: "বাড়ির বস কে? তর্ক এখনো চলছে…" },
   { src: "images/paisa.png", caption: "পয়সা আর প্রতিশ্রুতি — মাইনে এখন বউয়ের হাতে!" },
+  { src: "images/gallery-couple-1.jpg", caption: "গ্রামের বাড়ির পাশে — আমাদের আড্ডা" },
+  { src: "images/gallery-couple-2.jpg", caption: "আকাশের নিচে — আমাদের ছোট্ট পৃথিবী" },
+  { src: "images/gallery-couple-3.jpg", caption: "গোলাপি ওড়নায় — সেই বিকেল" },
 ];
 
 export function Lightbox({ index, onClose, onNav }) {

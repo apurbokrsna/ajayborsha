@@ -32,6 +32,9 @@ npm run dev
 | `public/images/bou_bhat.png` | বৌভাত + খাবার + গ্যালারি |
 | `public/images/boss.png` | গ্যালারি |
 | `public/images/paisa.png` | গ্যালারি |
+| `public/images/gallery-couple-1.jpg` | গ্যালারি — গ্রামের বাড়ির পাশে |
+| `public/images/gallery-couple-2.jpg` | গ্যালারি — আকাশের নিচে |
+| `public/images/gallery-couple-3.jpg` | গ্যালারি — গোলাপি ওড়নায় |
 
 নতুন ছবি রাখার জায়গা:
 
