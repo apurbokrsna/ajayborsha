@@ -33,8 +33,8 @@ export const EVENTS = [
     bn: "শুভ বিবাহ",
     day: "দ্বিতীয় দিন",
     date: "রবিবার, ১৩ই ডিসেম্বর ২০২৬",
-    img: "images/bride_groom.jpg",
-    alt: "বর আর বউ",
+    img: "images/weds.jpg",
+    alt: "সিঁদুরদানের মুহূর্ত",
   },
   {
     id: "boubhat",

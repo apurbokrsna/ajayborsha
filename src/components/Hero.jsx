@@ -3,7 +3,7 @@ import { SITE } from "../content.js";
 export function Hero() {
   return (
     <header className="hero" id="top">
-      <img className="hero-bg" src="images/weds.jpg" alt="সিঁদুরদানের মুহূর্তে অজয় আর বর্ষা" />
+      <img className="hero-bg" src="images/bride_groom.jpg" alt="অজয় আর বর্ষা — বর ও বউ" />
       <div className="hero-shade" aria-hidden="true" />
 
       {/* ওপরের ফিল্ম-মেটা */}
